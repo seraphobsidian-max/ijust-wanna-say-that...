@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You </title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;display:flex;justify-content:center;align-items:center;
+  padding:20px;background:#0d1117;color:#c9d1d9;
+  font-family:"Courier New",monospace;overflow-x:hidden;
+}
+.terminal{width:100%;max-width:700px;background:#161b22;border:1px solid #30363d;
+  border-radius:10px;box-shadow:0 20px 60px #0008;overflow:hidden}
+.header{height:44px;background:#21262d;border-bottom:1px solid #30363d;
+  display:flex;align-items:center;padding:0 15px}
+.dots{display:flex;gap:8px}.dot{width:12px;height:12px;border-radius:50%}
+.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}
+.title{margin-left:15px;color:#8b949e;font-size:.85rem}
+.body{padding:24px;min-height:430px}
+#screen{white-space:pre-wrap;line-height:1.7;font-size:.94rem;word-break:break-word}
+.cursor{display:inline-block;width:8px;height:16px;background:#58a6ff;
+  animation:blink .8s infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+.controls{margin-top:28px;text-align:center}
+button{border:0;border-radius:7px;padding:11px 20px;background:#238636;color:#fff;
+  font:inherit;cursor:pointer;transition:.2s}
+button:hover{background:#2ea043;transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.status{margin-top:12px;color:#8b949e;font-size:.78rem}
+.progress{height:4px;background:#30363d;border-radius:9px;margin-top:15px;overflow:hidden}
+.bar{height:100%;width:0;background:#58a6ff;transition:width .2s}
+@media(max-width:500px){.body{padding:18px}.terminal{border-radius:8px}#screen{font-size:.86rem}}
+</style>
+</head>
+<body>
+<div class="terminal">
+  <div class="header">
+    <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+    <div class="title">confession.py — Terminal</div>
+  </div>
+
+  <div class="body">
+    <div><span id="screen"></span><span id="cursor" class="cursor"></span></div>
+    <div class="controls">
+      <button id="startBtn">▶ Start Message</button>
+      <div id="status" class="status">Ready...</div>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+    </div>
+  </div>
+</div>
+
+<audio id="bgMusic" preload="auto" loop>
+  <source src="it-will-rain.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const confessionText = `[SYS] Executing message...
+
+Hi, I have a question to ask you po.
+Na-kuha mo po kasi atensyon ng puso ko and parang nagkagusto ako sayo, but I'm not ready to love kasi baka masaktan ka po if magmamahal ako ng hindi pa ready.
+
+But if I will court you pag I'm ready na, would you give me a chance?
+I promise na iingatan kita. Paninindigan at ikaw lang kakausapin, handa kitang kausapin kahit busy days and may project ako in coding.
+
+And I'm ready samahan ka sa mga gabing mabibigat at handa akong salohin ka sa mga away mo at handang tumulong sa mga future projects ^^
+
+[SYS] Message complete.`;
+
+const screen=document.getElementById("screen");
+const startBtn=document.getElementById("startBtn");
+const status=document.getElementById("status");
+const bar=document.getElementById("bar");
+const audio=document.getElementById("bgMusic");
+let i=0,running=false;
+const speed=38;
+
+function typeWriter(){
+  if(i<confessionText.length){
+    screen.textContent+=confessionText[i++];
+    bar.style.width=Math.min(100,(i/confessionText.length)*100)+"%";
+    setTimeout(typeWriter,speed);
+  }else{
+    running=false;
+    startBtn.disabled=false;
+    status.textContent="Message complete ♡";
+  }
+}
+
+startBtn.addEventListener("click",async()=>{
+  if(running)return;
+  running=true;
+  startBtn.disabled=true;
+  screen.textContent="";
+  i=0;
+  bar.style.width="0%";
+  status.textContent="Playing • It Will Rain";
+  try{await audio.play()}catch(e){}
+  typeWriter();
+});
+</script>
+</body>
+  </html>
